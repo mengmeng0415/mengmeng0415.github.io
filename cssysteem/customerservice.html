@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 恒健智能客服</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #ffffff;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --text-label: #374151;
+      --border: #e5e7eb;
+      --border-focus: #2563eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --radius-card: 18px;
+      --radius-input: 8px;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(480px, 53%) minmax(0, 1fr);
+      padding: 0;
+      gap: 0;
+      background: #ffffff;
+    }
+
+    /* ================= 左侧蓝色几何展示区（通栏直角占满） ================= */
+    .login-hero {
+      position: relative;
+      border-radius: 0;
+      background: #2248a8;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      user-select: none;
+    }
+
+    .hero-top {
+      position: relative;
+      z-index: 4;
+      flex: 1 1 64%;
+      min-height: 360px;
+      background: #1b388c;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 40px 32px 0;
+    }
+
+    .hero-geo-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .hero-bottom {
+      position: relative;
+      z-index: 3;
+      flex: 0 0 36%;
+      min-height: 220px;
+      background: #2248a8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 72px 32px 30px;
+    }
+
+    .hero-geo-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: -36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 笔记本电脑外框 + 微缩工作台画面 */
+    .laptop-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 18px 36px rgba(10, 22, 72, 0.28));
+    }
+
+    .laptop-bezel {
+      width: 90%;
+      aspect-ratio: 16 / 10.2;
+      background: #ffffff;
+      border-radius: 14px 14px 4px 4px;
+      padding: 9px 9px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .laptop-cam {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #d1d5db;
+      margin: 0 auto 5px;
+      flex-shrink: 0;
+    }
+
+    .laptop-screen {
+      flex: 1;
+      min-height: 0;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 28px 94px 1fr 94px;
+      font-size: 7px;
+      color: #1f2937;
+    }
+
+    .laptop-base {
+      width: 100%;
+      height: 11px;
+      background: linear-gradient(180deg, #f3f4f6 0%, #d1d5db 100%);
+      border-radius: 2px 2px 10px 10px;
+      position: relative;
+    }
+
+    .laptop-base::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 4px;
+      border-radius: 0 0 4px 4px;
+      background: #e5e7eb;
+    }
+
+    /* 微缩工作台 UI */
+    .mini-side {
+      background: #131a31;
+      padding: 7px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mini-side-logo {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #ffffff;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+    }
+
+    .mini-side-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .mini-side-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .mini-side-dot.active {
+      background: rgba(37, 99, 235, 0.85);
+    }
+
+    .mini-queue {
+      background: #ffffff;
+      border-right: 1px solid #eef0f4;
+      padding: 6px 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+
+    .mini-q-head {
+      height: 13px;
+      border-radius: 4px;
+      background: #f3f4f6;
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      color: #374151;
+      font-size: 6.5px;
+    }
+
+    .mini-q-item {
+      padding: 4px 5px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-q-item.active {
+      background: #eff4ff;
+    }
+
+    .mini-av {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .mini-lines {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .mini-bar {
+      height: 3.5px;
+      border-radius: 2px;
+      background: #d1d5db;
+    }
+
+    .mini-bar.dark {
+      background: #4b5563;
+      width: 65%;
+    }
+
+    .mini-bar.light {
+      background: #e5e7eb;
+      width: 90%;
+    }
+
+    .mini-chat {
+      background: #fafbfc;
+      border-right: 1px solid #eef0f4;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px;
+      gap: 5px;
+    }
+
+    .mini-chat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #eef0f4;
+    }
+
+    .mini-chat-title {
+      font-weight: 700;
+      font-size: 7.5px;
+      color: #111827;
+    }
+
+    .mini-chat-pill {
+      padding: 1.5px 5px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 600;
+      font-size: 6px;
+    }
+
+    .mini-bubble-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .mini-msg {
+      max-width: 78%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1.35;
+      font-size: 6.2px;
+    }
+
+    .mini-msg.in {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+    }
+
+    .mini-msg.out {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .mini-composer {
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      padding: 0 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #9ca3af;
+    }
+
+    .mini-send {
+      padding: 1.5px 6px;
+      border-radius: 3px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 6px;
+      font-weight: 600;
+    }
+
+    .mini-right {
+      background: #ffffff;
+      padding: 6px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mini-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .mini-kpi {
+      background: #f8fafc;
+      border: 1px solid #eef0f4;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .mini-kpi b {
+      display: block;
+      font-size: 9px;
+      color: #111827;
+    }
+
+    .mini-kpi span {
+      font-size: 5.5px;
+      color: #6b7280;
+    }
+
+    .mini-chart-box {
+      border: 1px solid #eef0f4;
+      border-radius: 4px;
+      padding: 4px;
+      background: #ffffff;
+    }
+
+    .hero-tagline {
+      margin-top: 0;
+      font-size: 20px;
+      font-weight: 500;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      text-align: center;
+      transition: opacity 0.2s ease;
+    }
+
+    .hero-dots {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .hero-dot-btn {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.36);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hero-dot-btn.active {
+      width: 9px;
+      height: 9px;
+      background: #ffffff;
+    }
+
+    /* ================= 右侧纯白登录区 ================= */
+    .login-main {
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 32px 32px;
+    }
+
+    .lang-wrap {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+    }
+
+    .lang-btn {
+      height: 32px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #4b5563;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .lang-btn:hover {
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      width: 120px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+      padding: 4px;
+      display: none;
+      flex-direction: column;
+      z-index: 20;
+    }
+
+    .lang-wrap.open .lang-menu {
+      display: flex;
+    }
+
+    .lang-opt {
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      height: 32px;
+      padding: 0 10px;
+      text-align: left;
+      font-size: 13px;
+      color: #374151;
+      cursor: pointer;
+    }
+
+    .lang-opt:hover {
+      background: #f3f4f6;
+    }
+
+    .lang-opt.active {
+      color: var(--primary);
+      font-weight: 600;
+      background: #eff6ff;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .login-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .brand-logo {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .login-sub {
+      margin: 8px 0 32px;
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .form-field {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 8px;
+    }
+
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-input);
+      background: #ffffff;
+      padding: 0 14px;
+      font-size: 14px;
+      color: #111827;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input.has-eye {
+      padding-right: 42px;
+    }
+
+    .text-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .text-input:hover {
+      border-color: #d1d5db;
+    }
+
+    .text-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .text-input.is-error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #9ca3af;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.12s ease, background 0.12s ease;
+    }
+
+    .eye-btn:hover {
+      color: #4b5563;
+      background: #f3f4f6;
+    }
+
+    .field-error {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+      display: none;
+    }
+
+    .field-error.show {
+      display: block;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 6px;
+      border: none;
+      border-radius: var(--radius-input);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+        padding: 0;
+      }
+      .login-hero {
+        min-height: 460px;
+        padding: 0;
+      }
+      .hero-top {
+        min-height: 290px;
+        padding: 28px 20px 0;
+      }
+      .hero-bottom {
+        min-height: 190px;
+        padding: 58px 20px 28px;
+      }
+      .login-main {
+        padding: 48px 16px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-shell">
+    <!-- 左侧蓝底几何插画与系统概览卡（几何图形止于笔记本电脑底边水平分界线） -->
+    <section class="login-hero" aria-hidden="true">
+      <div class="hero-top">
+        <div class="hero-geo-clip">
+          <svg class="hero-geo-svg" viewBox="0 0 640 540" preserveAspectRatio="xMidYMax slice">
+          <rect width="640" height="540" fill="#1b388c" />
+
+          <!-- 右上角深蓝三角底面 & 珊瑚红大圆弧 -->
+          <polygon points="220,0 640,0 440,220" fill="#162e78" opacity="0.72" />
+          <path d="M510,-10 A170,170 0 0,0 650,155 L650,60 A85,85 0 0,1 580,-10 Z" fill="#f05a65" />
+          <circle cx="600" cy="40" r="145" fill="none" stroke="#f05a65" stroke-width="74" opacity="0.96" />
+
+          <!-- 上方斜向拼色圆 (粉/珊瑚红) -->
+          <g transform="translate(275 82) rotate(32)">
+            <path d="M-42,0 A42,42 0 0,1 42,0 Z" fill="#f79ca4" />
+            <path d="M-42,0 A42,42 0 0,0 42,0 Z" fill="#f05a65" />
+          </g>
+
+          <!-- 左上角 4x4 浅粉圆点阵列 -->
+          <g fill="#f79ca4">
+            <circle cx="42" cy="40" r="9" /><circle cx="72" cy="40" r="9" /><circle cx="102" cy="40" r="9" /><circle cx="132" cy="40" r="9" />
+            <circle cx="42" cy="70" r="9" /><circle cx="72" cy="70" r="9" /><circle cx="102" cy="70" r="9" /><circle cx="132" cy="70" r="9" />
+            <circle cx="42" cy="100" r="9" /><circle cx="72" cy="100" r="9" /><circle cx="102" cy="100" r="9" /><circle cx="132" cy="100" r="9" />
+            <circle cx="42" cy="130" r="9" /><circle cx="72" cy="130" r="9" /><circle cx="102" cy="130" r="9" /><circle cx="132" cy="130" r="9" />
+          </g>
+
+          <!-- 左侧几何与圆点竖排 -->
+          <path d="M126,170 L390,340 L126,340 Z" fill="#f05a65" />
+          <rect x="64" y="210" width="120" height="120" fill="#1b3999" opacity="0.55" />
+          <path d="M64,340 A155,155 0 0,0 218,495 L218,340 Z" fill="#f79ca4" />
+          <circle cx="16" cy="212" r="8" fill="#152b70" />
+          <circle cx="16" cy="242" r="8" fill="#152b70" />
+          <circle cx="16" cy="272" r="8" fill="#152b70" />
+          <circle cx="16" cy="302" r="8" fill="#152b70" />
+
+          <!-- 中部笔记本背后色块（底部与 540 分界线平齐） -->
+          <rect x="275" y="188" width="165" height="352" fill="#f79ca4" opacity="0.95" />
+          <rect x="135" y="340" width="140" height="200" fill="#f05a65" opacity="0.95" />
+          <path d="M350,248 A115,115 0 0,0 465,133 L465,248 Z" fill="#2144b5" />
+          <polygon points="480,348 560,268 640,348" fill="#162e78" opacity="0.6" />
+
+          <!-- 右侧中部 4x3 珊瑚红圆点网格 -->
+          <g fill="#f05a65">
+            <circle cx="512" cy="252" r="8.5" /><circle cx="540" cy="252" r="8.5" /><circle cx="568" cy="252" r="8.5" /><circle cx="596" cy="252" r="8.5" />
+            <circle cx="512" cy="280" r="8.5" /><circle cx="540" cy="280" r="8.5" /><circle cx="568" cy="280" r="8.5" /><circle cx="596" cy="280" r="8.5" />
+            <circle cx="512" cy="308" r="8.5" /><circle cx="540" cy="308" r="8.5" /><circle cx="568" cy="308" r="8.5" /><circle cx="596" cy="308" r="8.5" />
+          </g>
+
+          <!-- 右侧堆叠三角形（止于底部分界线） -->
+          <polygon points="560,360 532,400 588,400" fill="#f79ca4" />
+          <polygon points="560,404 532,444 588,444" fill="#f05a65" />
+          <polygon points="560,456 514,540 606,540" fill="#f79ca4" />
+          <rect x="440" y="340" width="90" height="200" fill="#f05a65" opacity="0.9" />
+          </svg>
+        </div>
+
+        <div class="hero-stage">
+          <div class="laptop-wrap">
+            <div class="laptop-bezel">
+              <span class="laptop-cam"></span>
+              <div class="laptop-screen">
+                <div class="mini-side">
+                  <div class="mini-side-logo"><img src="./assets/logo-h.png" alt="" /></div>
+                  <span class="mini-side-dot active"></span>
+                  <span class="mini-side-dot"></span>
+                  <span class="mini-side-dot"></span>
+                  <span class="mini-side-dot"></span>
+                  <span class="mini-side-dot"></span>
+                </div>
+
+                <div class="mini-queue">
+                  <div class="mini-q-head">恒健客服 · 工作台</div>
+                  <div class="mini-q-item active">
+                    <span class="mini-av" style="background:#2563eb;">E</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item">
+                    <span class="mini-av" style="background:#0ea5e9;">M</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item">
+                    <span class="mini-av" style="background:#6366f1;">S</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item">
+                    <span class="mini-av" style="background:#10b981;">J</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item">
+                    <span class="mini-av" style="background:#f59e0b;">A</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item">
+                    <span class="mini-av" style="background:#64748b;">L</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                </div>
+
+                <div class="mini-chat">
+                  <div class="mini-chat-top">
+                    <span class="mini-chat-title">Order #129023044 · 5021</span>
+                    <span class="mini-chat-pill">AI 协助</span>
+                  </div>
+                  <div class="mini-bubble-row">
+                    <div class="mini-msg in">Hi, the recliner backrest feels loose after assembly. How can I tighten it?</div>
+                    <div class="mini-msg out">Please lift the backrest slightly and tighten the M6 metal bracket bolts clockwise, then press down until it clicks.</div>
+                    <div class="mini-msg in">Got it, tightened and locked now. Thank you!</div>
+                  </div>
+                  <div class="mini-composer">
+                    <span>AI 已生成草稿，支持快捷润色与翻译...</span>
+                    <span class="mini-send">发送</span>
+                  </div>
+                </div>
+
+                <div class="mini-right">
+                  <div class="mini-kpi-grid">
+                    <div class="mini-kpi"><b>32%</b><span>Auto Rate</span></div>
+                    <div class="mini-kpi"><b>94%</b><span>CSAT Score</span></div>
+                  </div>
+                  <div class="mini-chart-box">
+                    <svg viewBox="0 0 80 34" width="100%" height="32" fill="none">
+                      <path d="M2 28 L16 22 L30 25 L44 13 L58 16 L76 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M2 28 L16 22 L30 25 L44 13 L58 16 L76 6 L76 34 L2 34 Z" fill="#2563eb" fill-opacity="0.1" />
+                    </svg>
+                  </div>
+                  <div class="mini-q-item" style="padding:2px 0;">
+                    <span class="mini-av" style="background:#3b82f6;">C</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                  <div class="mini-q-item" style="padding:2px 0;">
+                    <span class="mini-av" style="background:#8b5cf6;">Z</span>
+                    <div class="mini-lines"><span class="mini-bar dark"></span><span class="mini-bar light"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="laptop-base"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-tagline" id="heroTagline">The smarter key to caring support.</div>
+        <div class="hero-dots" id="heroDots">
+          <button type="button" class="hero-dot-btn active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot-btn" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot-btn" data-slide="2" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧纯白登录表单 -->
+    <main class="login-main">
+      <div class="lang-wrap" id="langWrap">
+        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <circle cx="8" cy="8" r="6" />
+            <ellipse cx="8" cy="8" rx="2.7" ry="6" />
+            <path d="M2.3 6h11.4M2.3 10h11.4" />
+          </svg>
+          <span id="langLabel">简体中文</span>
+          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <div class="lang-menu" role="listbox">
+          <button type="button" class="lang-opt active" data-lang="zh">简体中文</button>
+          <button type="button" class="lang-opt" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="login-head">
+          <div class="brand-row">
+            <img class="brand-logo" src="./assets/logo-h.png" alt="恒健智能客服" />
+            <span class="brand-name" id="brandNameText">恒健智能客服</span>
+          </div>
+
+          <h1 class="login-title" id="loginTitleText">欢迎回来</h1>
+          <p class="login-sub" id="loginSubText">您的AI 客服正在工作。</p>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-field">
+            <label class="field-label" for="usernameInput" id="userLabelText">账号</label>
+            <div class="input-box">
+              <input
+                type="text"
+                id="usernameInput"
+                class="text-input"
+                autocomplete="username"
+                placeholder="请输入您的账号"
+              />
+            </div>
+            <div class="field-error" id="usernameError"></div>
+          </div>
+
+          <div class="form-field">
+            <label class="field-label" for="passwordInput" id="pwdLabelText">密码</label>
+            <div class="input-box">
+              <input
+                type="password"
+                id="passwordInput"
+                class="text-input has-eye"
+                autocomplete="current-password"
+                placeholder="请输入密码"
+              />
+              <button type="button" class="eye-btn" id="togglePwdBtn" aria-label="显示密码">
+                <svg id="eyeIcon" viewBox="0 0 18 18" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.2 9s2.5-4.5 6.8-4.5S15.8 9 15.8 9s-2.5 4.5-6.8 4.5S2.2 9 2.2 9Z" />
+                  <circle cx="9" cy="9" r="2.1" />
+                  <path d="M3.2 3.2l11.6 11.6" />
+                </svg>
+              </button>
+            </div>
+            <div class="field-error" id="passwordError"></div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="loginSubmitBtn">登录</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const i18n = {
+        zh: {
+          pageTitle: "登录 · 恒健智能客服",
+          langLabel: "简体中文",
+          brand: "恒健智能客服",
+          title: "欢迎回来",
+          sub: "您的AI 客服正在工作。",
+          userLabel: "账号",
+          userPh: "请输入您的账号",
+          pwdLabel: "密码",
+          pwdPh: "请输入密码",
+          submit: "登录",
+          submitting: "登录中...",
+          errUser: "请输入您的账号",
+          errPwd: "请输入密码"
+        },
+        en: {
+          pageTitle: "Sign in · Ehengjian AI Support",
+          langLabel: "English",
+          brand: "恒健智能客服",
+          title: "Welcome back",
+          sub: "Your AI customer support is working.",
+          userLabel: "Username",
+          userPh: "Enter your username",
+          pwdLabel: "Password",
+          pwdPh: "Enter your password",
+          submit: "Sign in",
+          submitting: "Signing in...",
+          errUser: "Please enter your username",
+          errPwd: "Please enter your password"
+        }
+      };
+
+      let curLang = "zh";
+      let curSlide = 0;
+      const slides = [
+        {
+          tagline: "The smarter key to caring support.",
+          head: "恒健客服 · 工作台",
+          pill: "AI 协助",
+          rateA: ["32%", "Auto Rate"],
+          rateB: ["94%", "CSAT Score"]
+        },
+        {
+          tagline: "Knowledge-driven resolution for every channel.",
+          head: "知识中心 · 知识列表",
+          pill: "知识召回",
+          rateA: ["243", "KB 条目"],
+          rateB: ["96%", "命中精度"]
+        },
+        {
+          tagline: "Built for effortless human & AI collaboration.",
+          head: "工作流编排 · Skills",
+          pill: "自动流转",
+          rateA: ["4.2s", "平均响应"],
+          rateB: ["98%", "工单闭环"]
+        }
+      ];
+
+      const langWrap = document.getElementById("langWrap");
+      const langBtn = document.getElementById("langBtn");
+      const usernameInput = document.getElementById("usernameInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const usernameError = document.getElementById("usernameError");
+      const passwordError = document.getElementById("passwordError");
+      const togglePwdBtn = document.getElementById("togglePwdBtn");
+      const eyeIcon = document.getElementById("eyeIcon");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      function applyLang(lang) {
+        curLang = lang;
+        const t = i18n[lang];
+        document.title = t.pageTitle;
+        document.getElementById("langLabel").textContent = t.langLabel;
+        document.getElementById("brandNameText").textContent = t.brand;
+        document.getElementById("loginTitleText").textContent = t.title;
+        document.getElementById("loginSubText").textContent = t.sub;
+        document.getElementById("userLabelText").textContent = t.userLabel;
+        usernameInput.placeholder = t.userPh;
+        document.getElementById("pwdLabelText").textContent = t.pwdLabel;
+        passwordInput.placeholder = t.pwdPh;
+        submitBtn.textContent = t.submit;
+        langWrap.querySelectorAll(".lang-opt").forEach((opt) => {
+          opt.classList.toggle("active", opt.dataset.lang === lang);
+        });
+      }
+
+      langBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = langWrap.classList.toggle("open");
+        langBtn.setAttribute("aria-expanded", String(open));
+      });
+
+      langWrap.addEventListener("click", (e) => {
+        const opt = e.target.closest("[data-lang]");
+        if (!opt) return;
+        applyLang(opt.dataset.lang);
+        langWrap.classList.remove("open");
+        langBtn.setAttribute("aria-expanded", "false");
+      });
+
+      document.addEventListener("click", () => {
+        langWrap.classList.remove("open");
+        langBtn.setAttribute("aria-expanded", "false");
+      });
+
+      function renderSlide(idx) {
+        curSlide = (idx + slides.length) % slides.length;
+        const item = slides[curSlide];
+        const taglineEl = document.getElementById("heroTagline");
+        if (taglineEl) {
+          taglineEl.style.opacity = "0";
+          setTimeout(() => {
+            taglineEl.textContent = item.tagline;
+            taglineEl.style.opacity = "1";
+          }, 140);
+        }
+        const qHead = document.querySelector(".mini-q-head");
+        const cPill = document.querySelector(".mini-chat-pill");
+        const kpis = document.querySelectorAll(".mini-kpi");
+        if (qHead) qHead.textContent = item.head;
+        if (cPill) cPill.textContent = item.pill;
+        if (kpis[0]) {
+          kpis[0].querySelector("b").textContent = item.rateA[0];
+          kpis[0].querySelector("span").textContent = item.rateA[1];
+        }
+        if (kpis[1]) {
+          kpis[1].querySelector("b").textContent = item.rateB[0];
+          kpis[1].querySelector("span").textContent = item.rateB[1];
+        }
+        document.querySelectorAll(".hero-dot-btn").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.slide) === curSlide);
+        });
+      }
+
+      let slideTimer = setInterval(() => renderSlide(curSlide + 1), 3500);
+
+      document.getElementById("heroDots").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-slide]");
+        if (!btn) return;
+        clearInterval(slideTimer);
+        renderSlide(Number(btn.dataset.slide));
+        slideTimer = setInterval(() => renderSlide(curSlide + 1), 3500);
+      });
+
+      togglePwdBtn.addEventListener("click", () => {
+        const nextType = passwordInput.type === "password" ? "text" : "password";
+        passwordInput.type = nextType;
+        togglePwdBtn.setAttribute("aria-label", nextType === "text" ? "隐藏密码" : "显示密码");
+        eyeIcon.innerHTML =
+          nextType === "text"
+            ? `<path d="M2.2 9s2.5-4.5 6.8-4.5S15.8 9 15.8 9s-2.5 4.5-6.8 4.5S2.2 9 2.2 9Z" /><circle cx="9" cy="9" r="2.1" />`
+            : `<path d="M2.2 9s2.5-4.5 6.8-4.5S15.8 9 15.8 9s-2.5 4.5-6.8 4.5S2.2 9 2.2 9Z" /><circle cx="9" cy="9" r="2.1" /><path d="M3.2 3.2l11.6 11.6" />`;
+      });
+
+      function clearErrors() {
+        usernameInput.classList.remove("is-error");
+        passwordInput.classList.remove("is-error");
+        usernameError.classList.remove("show");
+        passwordError.classList.remove("show");
+      }
+
+      usernameInput.addEventListener("input", () => {
+        usernameInput.classList.remove("is-error");
+        usernameError.classList.remove("show");
+      });
+
+      passwordInput.addEventListener("input", () => {
+        passwordInput.classList.remove("is-error");
+        passwordError.classList.remove("show");
+      });
+
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        clearErrors();
+        const t = i18n[curLang];
+        const user = usernameInput.value.trim();
+        const pwd = passwordInput.value.trim();
+        let valid = true;
+
+        if (!user) {
+          usernameInput.classList.add("is-error");
+          usernameError.textContent = t.errUser;
+          usernameError.classList.add("show");
+          valid = false;
+        }
+        if (!pwd) {
+          passwordInput.classList.add("is-error");
+          passwordError.textContent = t.errPwd;
+          passwordError.classList.add("show");
+          valid = false;
+        }
+        if (!valid) {
+          (!user ? usernameInput : passwordInput).focus();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span class="spinner"></span><span>${t.submitting}</span>`;
+        try {
+          localStorage.setItem("hj_cs_user", JSON.stringify({ username: user, loginAt: Date.now() }));
+        } catch (_) {}
+
+        setTimeout(() => {
+          window.location.href = "./index.html";
+        }, 320);
+      });
+    })();
+  </script>
+</body>
+</html>

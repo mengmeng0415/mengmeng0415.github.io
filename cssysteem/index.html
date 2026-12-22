@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能客服 · 知识中心</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="attio-shell">
+    <!-- 左侧 Attio 风格浅色导航栏 (可收起) -->
+    <aside class="attio-sidebar" aria-label="主导航">
+      <div class="sidebar-top-card">
+        <div class="workspace-brand">
+          <span class="workspace-logo" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
+              <path d="M4 3.5h12A2.5 2.5 0 0 1 18.5 6v6.5A2.5 2.5 0 0 1 16 15H8.5L4.8 18c-.4.3-.8 0-.8-.4V15A2.5 2.5 0 0 1 1.5 12.5V6A2.5 2.5 0 0 1 4 3.5Zm2.5 5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm3.5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Zm3.5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>
+            </svg>
+          </span>
+          <span class="workspace-name">智能客服</span>
+        </div>
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" title="收起 / 展开侧边栏">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-pill-wrap" id="userCardWrap">
+          <div class="user-card-menu" id="userCardMenu" role="menu">
+            <button type="button" class="ct-menu-item is-danger" id="logoutBtn">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5H3.5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1H6M10.5 11l3-3-3-3M13.5 8H6"/></svg>
+              <span>退出登录</span>
+            </button>
+          </div>
+          <button type="button" class="user-pill-card" id="userCardBtn">
+            <span class="user-pill-left">
+              <span class="user-circle-avatar">
+                <span id="userAvatarLetter">C</span>
+                <span class="online-dot-ring"></span>
+              </span>
+              <span class="user-handle" id="userHandleName">CarlyHongY</span>
+              <span class="user-status-badge">
+                <span class="online-dot"></span>
+                <span>在线</span>
+              </span>
+            </span>
+            <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M4.5 2.5L8 6l-3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧 Attio 主工作区 -->
+    <div class="attio-main">
+      <!-- ================= 视图 A：知识中心 > 知识列表 ================= -->
+      <section class="module-view active" id="viewKbList">
+        <header class="attio-topbar">
+          <div class="attio-topbar-left">
+            <div class="attio-breadcrumb">
+              <span class="bc-muted">知识中心</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-current">知识库</span>
+            </div>
+          </div>
+
+          <div class="attio-topbar-right">
+            <button type="button" class="attio-btn attio-btn-default" id="openManualModalBtn">+ 新增知识</button>
+          </div>
+        </header>
+
+        <div class="attio-content-pad">
+          <!-- 5 张极简统计卡（已去掉副标题） -->
+          <section class="kb-stats" id="kpiStats"></section>
+
+          <!-- 左右分栏主体 -->
+          <section class="kb-main">
+            <!-- 左侧分类树（复刻 Solvea 样式：无报表入口、全部知识行右侧 + 新建、树节点无图标/复选框/数字、悬停 ... 菜单） -->
+            <aside class="ct kb-side">
+              <div class="ct-head">
+                <span class="ct-title">知识分类</span>
+              </div>
+
+              <div class="ct-search" id="catSearchWrap">
+                <svg class="ct-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="7" cy="7" r="4.8" />
+                  <path d="M10.7 10.7L14 14" stroke-linecap="round" />
+                </svg>
+                <input type="text" id="catSearchInput" placeholder="搜索分类" autocomplete="off" />
+                <button type="button" class="ct-search-clear" id="catSearchClearBtn" title="清除分类筛选" aria-label="清除分类筛选" hidden>✕</button>
+                <div class="sl-cat-pop kb-cat-pop" id="kbCatPop"></div>
+              </div>
+
+              <div class="ct-all-row on" id="catAllRow">
+                <button type="button" class="ct-all" id="catAllBtn">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.8 3.2A1.4 1.4 0 0 1 4.2 1.8H13v11.4H4.2a1.4 1.4 0 0 0-1.4 1.4V3.2Z"/>
+                    <path d="M2.8 12.6A1.4 1.4 0 0 1 4.2 11.2H13"/>
+                  </svg>
+                  <span>全部知识</span>
+                </button>
+                <div class="ct-right">
+                  <span class="ct-action-slot">
+                    <button type="button" class="ct-add-btn" id="addCatBtn" title="新建分类" aria-label="新建分类">
+                      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M8 3v10M3 8h10" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                  </span>
+                  <span class="ct-count" id="catAllCount">243</span>
+                </div>
+              </div>
+
+              <div class="ct-list" id="catTree"></div>
+            </aside>
+
+            <!-- 右侧列表区 -->
+            <div class="kb-list">
+              <!-- 精简主筛选行 + 更多筛选入口 -->
+              <form class="kb-fbar" id="filterForm">
+                <div class="kb-fbar__kw">
+                  <input type="text" id="kwInput" class="attio-input" placeholder="问题 / 答案摘要 / 品名" />
+                </div>
+
+                <div class="kb-ms">
+                  <div class="v-select v-select--inline" id="modelFieldSelectWrap" data-value="model">
+                    <button type="button" class="v-select__btn" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="v-select__label">型号</span>
+                      <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                    <div class="v-select__menu" role="listbox">
+                      <button type="button" class="v-select__opt active" data-val="model">型号</button>
+                      <button type="button" class="v-select__opt" data-val="sku">SKU</button>
+                    </div>
+                  </div>
+                  <div class="kb-ms-input-wrap">
+                    <input type="text" id="skuInput" class="attio-input kb-ms-input" placeholder="型号 / SKU，可批量" />
+                    <span class="kb-ms-icon" title="批量输入">
+                      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="v-select kb-fbar__src" id="sourceSelectWrap" data-value="" data-placeholder="知识来源">
+                  <button type="button" class="v-select__btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="v-select__label">知识来源</span>
+                    <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="v-select__menu" role="listbox">
+                    <button type="button" class="v-select__opt active" data-val="">全部来源</button>
+                    <button type="button" class="v-select__opt" data-val="手工录入">手工录入</button>
+                    <button type="button" class="v-select__opt" data-val="企业微信采集">企业微信采集</button>
+                    <button type="button" class="v-select__opt" data-val="工单会话采集">工单会话采集</button>
+                    <button type="button" class="v-select__opt" data-val="通过文件学习">通过文件学习</button>
+                  </div>
+                </div>
+
+                <div class="v-select kb-fbar__who" id="creatorSelectWrap" data-value="" data-placeholder="录入人">
+                  <button type="button" class="v-select__btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="v-select__label">录入人</span>
+                    <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="v-select__menu" role="listbox">
+                    <button type="button" class="v-select__opt active" data-val="">全部录入人</button>
+                    <button type="button" class="v-select__opt" data-val="CarlyHongY">CarlyHongY</button>
+                    <button type="button" class="v-select__opt" data-val="Zhaonan（赵楠）">Zhaonan（赵楠）</button>
+                    <button type="button" class="v-select__opt" data-val="Senga（石嘉琪）">Senga（石嘉琪）</button>
+                    <button type="button" class="v-select__opt" data-val="Yuri（胡彩云）">Yuri（胡彩云）</button>
+                    <button type="button" class="v-select__opt" data-val="Winnie（张雅文）">Winnie（张雅文）</button>
+                    <button type="button" class="v-select__opt" data-val="Jade（蔡樱）">Jade（蔡樱）</button>
+                  </div>
+                </div>
+
+                <!-- 更多筛选按钮（含状态、渠道、录入日期、修改时间） -->
+                <div class="more-filter-wrap">
+                  <button type="button" class="attio-btn attio-btn-default" id="moreFilterBtn">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4">
+                      <path d="M2.5 4h11M4.5 8h7M6.5 12h3" stroke-linecap="round"/>
+                    </svg>
+                    <span>更多筛选</span>
+                    <span class="more-filter-badge" id="moreFilterCount" hidden>0</span>
+                  </button>
+
+                  <div class="more-filter-pop" id="moreFilterPop">
+                    <div class="mf-title">更多筛选条件</div>
+                    <div class="mf-grid">
+                      <div class="mf-field">
+                        <label>状态</label>
+                        <div class="v-select" id="statusSelectWrap" data-value="" data-placeholder="全部状态">
+                          <button type="button" class="v-select__btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="v-select__label">全部状态</span>
+                            <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="v-select__menu" role="listbox">
+                            <button type="button" class="v-select__opt active" data-val="">全部状态</button>
+                            <button type="button" class="v-select__opt" data-val="pending">待审核</button>
+                            <button type="button" class="v-select__opt" data-val="enabled">已启用</button>
+                            <button type="button" class="v-select__opt" data-val="disabled">未启用</button>
+                            <button type="button" class="v-select__opt" data-val="stopped">已停用</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mf-field">
+                        <label>渠道</label>
+                        <div class="v-select" id="channelSelectWrap" data-value="" data-placeholder="全部渠道">
+                          <button type="button" class="v-select__btn is-placeholder" aria-haspopup="listbox" aria-expanded="false">
+                            <span class="v-select__label">全部渠道</span>
+                            <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </button>
+                          <div class="v-select__menu" role="listbox">
+                            <button type="button" class="v-select__opt active" data-val="">全部渠道</button>
+                            <button type="button" class="v-select__opt" data-val="全渠道">全渠道</button>
+                            <button type="button" class="v-select__opt" data-val="Amazon">Amazon</button>
+                            <button type="button" class="v-select__opt" data-val="TikTok">TikTok</button>
+                            <button type="button" class="v-select__opt" data-val="Walmart">Walmart</button>
+                            <button type="button" class="v-select__opt" data-val="Best Buy">Best Buy</button>
+                            <button type="button" class="v-select__opt" data-val="Lowes">Lowes</button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="mf-field mf-field--span2">
+                        <label>录入时间</label>
+                        <button type="button" class="mf-cal-trigger is-placeholder" id="dateRangeTrigger">
+                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M5 1.8v2.4M11 1.8v2.4M2 6.5h12" stroke-linecap="round"/></svg>
+                          <span id="dateRangeText">选择开始 ~ 结束日期</span>
+                        </button>
+                      </div>
+
+                      <div class="mf-field mf-field--span2">
+                        <label>修改时间</label>
+                        <button type="button" class="mf-cal-trigger is-placeholder" id="updatedDateRangeTrigger">
+                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="12" height="11" rx="1.6"/><path d="M5 1.8v2.4M11 1.8v2.4M2 6.5h12" stroke-linecap="round"/></svg>
+                          <span id="updatedDateRangeText">选择开始 ~ 结束日期</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- 共享单弹窗日历时间段选择器 -->
+                    <div class="kb-cal-pop" id="kbCalPop"></div>
+
+                    <div class="mf-foot">
+                      <button type="button" class="attio-btn attio-btn-ghost" id="moreFilterClearBtn">清空</button>
+                      <button type="button" class="attio-btn attio-btn-primary" id="moreFilterApplyBtn">应用筛选</button>
+                    </div>
+                  </div>
+                </div>
+
+                <button type="submit" class="attio-btn attio-btn-primary">查询</button>
+                <button type="button" class="attio-btn attio-btn-default" id="resetBtn">重置</button>
+              </form>
+
+              <div class="operation-area">
+                <div class="top-left">
+                  <div class="dropdown-wrap">
+                    <button type="button" class="attio-btn attio-btn-default" id="batchStatusBtn">
+                      <span>批量设置状态</span>
+                      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </button>
+                    <div class="dropdown-menu" id="batchStatusMenu">
+                      <button type="button" data-action="enabled">设为已启用</button>
+                      <button type="button" data-action="disabled">设为未启用</button>
+                      <button type="button" data-action="stopped">设为已停用</button>
+                      <button type="button" data-action="pending">设为待审核</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="top-right">
+                  <button type="button" class="attio-btn attio-btn-ghost" id="configBtn">
+                    <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4">
+                      <path d="M9 2.2l5.8 3.35v6.9L9 15.8l-5.8-3.35v-6.9L9 2.2Z" stroke-linejoin="round" />
+                      <circle cx="9" cy="9" r="2.2" />
+                    </svg>
+                    <span>列配置</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-shell">
+                <div class="table-scroll" id="tableScroll">
+                  <table class="attio-table" id="kbTable">
+                    <colgroup id="kbTableColgroup"></colgroup>
+                    <thead id="kbTableHead"></thead>
+                    <tbody id="kbTableBody"></tbody>
+                  </table>
+                </div>
+                <div class="table-bottom">
+                  <div class="vview-page" id="pagination"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ================= 视图 B：知识中心 > 自学习 (话题列表[含新增/纠错/补充] + 自学习设置[4种方式+AI助手]) ================= -->
+      <section class="module-view" id="viewSelfLearning">
+        <header class="attio-topbar">
+          <div class="attio-topbar-left">
+            <div class="attio-breadcrumb">
+              <span class="bc-muted">知识中心</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-current">自学习</span>
+            </div>
+            <div class="attio-tabs" role="tablist">
+              <button type="button" class="attio-tab sl-tab active" data-sl-tab="topics" role="tab" aria-selected="true">话题列表</button>
+              <button type="button" class="attio-tab sl-tab" data-sl-tab="settings" role="tab" aria-selected="false">自学习设置</button>
+            </div>
+          </div>
+
+          <div class="attio-topbar-right">
+            <span class="sl-live-pill">
+              <span class="online-dot"></span>
+              <span>自动学习运行中 · 3 个数据源已启用</span>
+            </span>
+          </div>
+        </header>
+
+        <!-- 自学习 Tab 1: 话题列表（含新增知识 / 原有纠错 / 原有补充） -->
+        <div id="slTopicsPanel" class="sl-panel active">
+          <div class="attio-content-pad">
+            <div class="sl-toolbar">
+              <div class="sl-toolbar-left">
+                <div class="sl-search-box">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7L14 14" stroke-linecap="round"/></svg>
+                  <input type="text" id="slSearchInput" placeholder="搜索话题名称、典型问法、型号或 SKU" />
+                </div>
+
+                <div class="sl-cat-filter-wrap" id="slCatFilterWrap">
+                  <button type="button" class="sl-cat-btn is-placeholder" id="slCatFilterBtn" aria-haspopup="true" aria-expanded="false">
+                    <span class="v-select__label" id="slCatFilterLabel">全部分类</span>
+                    <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="sl-cat-pop" id="slCatPop"></div>
+                </div>
+
+                <div class="v-select sl-filter-select" id="slSourceSelectWrap" data-value="" data-placeholder="全部来源">
+                  <button type="button" class="v-select__btn is-placeholder">
+                    <span class="v-select__label">全部来源</span>
+                    <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="v-select__menu">
+                    <button type="button" class="v-select__opt active" data-val="">全部来源</button>
+                    <button type="button" class="v-select__opt" data-val="wecom">企业微信采集</button>
+                    <button type="button" class="v-select__opt" data-val="ticket_chat">工单会话采集</button>
+                    <button type="button" class="v-select__opt" data-val="file">通过文件学习</button>
+                  </div>
+                </div>
+
+                <div class="v-select sl-filter-select" id="slStatusSelectWrap" data-value="draft" data-placeholder="全部状态">
+                  <button type="button" class="v-select__btn">
+                    <span class="v-select__label">待审核草稿</span>
+                    <svg class="v-select__arrow" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4.5l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                  <div class="v-select__menu">
+                    <button type="button" class="v-select__opt" data-val="">全部状态</button>
+                    <button type="button" class="v-select__opt active" data-val="draft">待审核草稿</button>
+                    <button type="button" class="v-select__opt" data-val="adopted">已处理</button>
+                    <button type="button" class="v-select__opt" data-val="ignored">已忽略</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sl-toolbar-right">
+                <button type="button" class="attio-btn attio-btn-primary" id="slQueryBtn">查询</button>
+                <button type="button" class="attio-btn attio-btn-default" id="slResetFilterBtn">重置</button>
+              </div>
+            </div>
+
+            <div class="sl-batch-banner" id="slBatchFilterBanner" hidden></div>
+
+            <div class="table-shell">
+              <div class="table-scroll">
+                <table class="attio-table sl-table">
+                  <colgroup>
+                    <col style="width: 24%" />
+                    <col style="width: 26%" />
+                    <col style="width: 15%" />
+                    <col style="width: 15%" />
+                    <col style="width: 10%" />
+                    <col style="width: 10%" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>问题</th>
+                      <th>答案摘要</th>
+                      <th>学习来源 / 渠道</th>
+                      <th>产品 / 分类</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slTableBody"></tbody>
+                </table>
+              </div>
+              <div class="table-bottom">
+                <div class="vview-page" id="slPagination"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 自学习 Tab 2: 自学习设置 (4 种方式 + 各自 AI 助手指令) -->
+        <div id="slSettingsPanel" class="sl-panel">
+          <div class="attio-content-pad sl-settings-scroll" id="slSettingsContainer"></div>
+          <div class="sl-settings-footer">
+            <button type="button" class="attio-btn attio-btn-default" id="slBackTopicsBtn">返回话题列表</button>
+            <button type="button" class="attio-btn attio-btn-primary" id="slSaveSettingsBtn">保存自学习设置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 D：智能客服 > 客服工作台 ================= -->
+      <section class="module-view" id="viewWorkbench">
+        <header class="attio-topbar">
+          <div class="attio-topbar-left">
+            <div class="attio-breadcrumb">
+              <span class="bc-muted">智能客服</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-current">客服工作台</span>
+            </div>
+          </div>
+
+          <div class="attio-topbar-right">
+            <button type="button" class="attio-btn attio-btn-default" id="wbSimulateBtn">
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M2.5 4.5L8 8.8l5.5-4.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>模拟客户来信</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="wb-chan-pop" id="wbChanPop"></div>
+        <div class="wb-float-composer" id="wbFloatComposer"></div>
+        <div class="wb-shell">
+          <!-- 顶部工单信息条 -->
+          <div class="wb-top-banner" id="wbTopBanner"></div>
+
+          <!-- 三栏工作台主体 -->
+          <div class="wb-split">
+            <!-- 左栏：会话 / 订单 / 产品 / 知识 -->
+            <aside class="wb-col wb-left" id="wbLeftPane"></aside>
+
+            <!-- 中栏：对话消息流 + 富文本回复框 -->
+            <main class="wb-col wb-center" id="wbCenterPane"></main>
+
+            <!-- 右栏：工单处理 / 操作记录 / 子工单 -->
+            <aside class="wb-col wb-right" id="wbRightPane"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 W：搭建 > 工作流编排（客服 Agent 流程） ================= -->
+      <section class="module-view" id="viewWorkflow">
+        <header class="attio-topbar">
+          <div class="attio-topbar-left" id="wfTopbarLeft">
+            <div class="attio-breadcrumb">
+              <span class="bc-muted">搭建</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-current">工作流编排</span>
+            </div>
+          </div>
+          <div class="attio-topbar-right" id="wfTopbarRight">
+            <button type="button" class="attio-btn attio-btn-default" id="wfSkillsBtn">技能库 (ERP Skills)</button>
+            <button type="button" class="attio-btn attio-btn-default" id="wfDictBtn">字段字典</button>
+            <div class="dropdown-wrap" id="wfNewFlowWrap">
+              <button type="button" class="attio-btn attio-btn-primary" id="wfNewFlowBtn">+ 新建流程 ▾</button>
+              <div class="dropdown-menu" id="wfNewFlowMenu">
+                <button type="button" class="dropdown-item" data-wf-create="narrative">通过搭建助手创建（对话生成）</button>
+                <button type="button" class="dropdown-item" data-wf-create="canvas">直接画流程图（节点画布）</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="wf-shell" id="wfContainer"></div>
+      </section>
+
+      <!-- ================= 视图 C：其余导航占位视图 ================= -->
+      <section class="module-view" id="viewPlaceholder">
+        <header class="attio-topbar">
+          <div class="attio-topbar-left">
+            <div class="attio-breadcrumb">
+              <span class="bc-muted" id="phGroupName">智能客服</span>
+              <span class="bc-sep">/</span>
+              <span class="bc-current" id="phPageName">首页</span>
+            </div>
+          </div>
+        </header>
+        <div class="attio-content-pad">
+          <div class="placeholder-card">
+            <div class="placeholder-badge">Attio Workspace</div>
+            <h2 id="phTitle">首页</h2>
+            <p id="phDesc">当前原型重点构建了「知识中心 &gt; 知识库」和「知识中心 &gt; 自学习」（含纠错/补充维护与 4 种学习方式），可点击下方按钮快速前往。</p>
+            <div class="placeholder-actions">
+              <button type="button" class="attio-btn attio-btn-primary" id="phGoKbBtn">前往 知识库</button>
+              <button type="button" class="attio-btn attio-btn-default" id="phGoSlBtn">前往 自学习</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 知识详情抽屉 (720px) -->
+  <div class="drawer-mask" id="detailMask"></div>
+  <aside class="detail-drawer" id="detailDrawer" aria-hidden="true">
+    <div class="kb-d" id="drawerContent"></div>
+  </aside>
+
+  <!-- 自学习话题审核/纠错/补充抽屉 (720px) -->
+  <div class="drawer-mask" id="topicMask"></div>
+  <aside class="detail-drawer" id="topicDrawer" aria-hidden="true">
+    <div class="kb-d" id="topicDrawerContent"></div>
+  </aside>
+
+  <!-- 上下文感知「智能伙伴」AI 助手侧边抽屉 (固定 1/2 屏宽) -->
+  <div class="drawer-mask" id="partnerMask"></div>
+  <aside class="ai-partner-drawer" id="partnerDrawer" aria-hidden="true">
+    <div class="ai-p-head">
+      <div class="ai-p-title-wrap">
+        <span class="ai-p-avatar">
+          <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9.5" r="5"/><path d="M6 5L4.5 3M12 5l1.5-2M7.2 9h.01M10.8 9h.01M7 11.4c.6.5 1.2.8 2 .8s1.4-.3 2-.8" stroke-linecap="round"/></svg>
+        </span>
+        <div>
+          <div class="ai-p-name">智能伙伴 · AI Agent</div>
+          <div class="ai-p-ctx" id="partnerContextLabel">当前识别页面：知识库</div>
+        </div>
+      </div>
+      <div class="ai-p-head-actions">
+        <button type="button" class="attio-btn attio-btn-ghost" id="partnerResetBtn" style="height:26px;padding:0 8px;font-size:11.5px;">新对话</button>
+        <button type="button" class="drawer-close" id="partnerCloseBtn" aria-label="关闭">×</button>
+      </div>
+    </div>
+
+    <div class="ai-skill-bar" id="partnerSkillBar"></div>
+    <div class="ai-perm-panel" id="partnerPermPanel"></div>
+    <div class="ai-p-body" id="partnerMessages"></div>
+
+    <div class="ai-p-foot">
+      <div class="ai-p-chips" id="partnerQuickChips"></div>
+      <form class="ai-p-input-row" id="partnerForm">
+        <input type="text" id="partnerInput" class="attio-input" placeholder="向智能伙伴提问或下达任务（支持表格、图示、回复话术）..." />
+        <button type="submit" class="attio-btn attio-btn-primary">发送</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- 知识媒体灯箱预览弹窗（支持图片旋转 + 上一个/下一个切换图文视频） -->
+  <div class="modal-mask" id="kbLightboxMask">
+    <div class="kb-lightbox" role="dialog" aria-modal="true" aria-labelledby="kbLightboxTitle">
+      <div class="kb-lightbox-head">
+        <div class="kb-lightbox-title-wrap">
+          <span class="kb-lightbox-badge" id="kbLightboxKind">图片</span>
+          <span class="kb-lightbox-title" id="kbLightboxTitle">媒体预览</span>
+          <span class="kb-lightbox-count" id="kbLightboxCount">1 / 1</span>
+        </div>
+        <div class="kb-lightbox-tools">
+          <button type="button" class="attio-btn attio-btn-ghost" id="kbLbRotateLeftBtn" title="向左旋转 90°">↺ 左转90°</button>
+          <button type="button" class="attio-btn attio-btn-ghost" id="kbLbRotateRightBtn" title="向右旋转 90°">↻ 右转90°</button>
+          <button type="button" class="attio-btn attio-btn-ghost" id="kbLbResetRotBtn" title="还原角度">重置角度</button>
+          <button type="button" class="modal-close" id="kbLightboxCloseBtn" aria-label="关闭">×</button>
+        </div>
+      </div>
+      <div class="kb-lightbox-stage">
+        <button type="button" class="kb-lb-nav kb-lb-prev" id="kbLbPrevBtn" title="上一个">‹</button>
+        <div class="kb-lb-viewport" id="kbLbViewport"></div>
+        <button type="button" class="kb-lb-nav kb-lb-next" id="kbLbNextBtn" title="下一个">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文档预览弹窗（PDF / Word / Excel） -->
+  <div class="modal-mask" id="kbDocPreviewMask">
+    <div class="ivu-modal kb-doc-modal" role="dialog" aria-modal="true" aria-labelledby="kbDocModalTitle">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span class="kb-doc-badge" id="kbDocModalBadge">PDF</span>
+          <span class="modal-title" id="kbDocModalTitle">文档预览</span>
+        </div>
+        <button type="button" class="modal-close" id="kbDocModalCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="kb-doc-modal-body" id="kbDocModalBody"></div>
+      <div class="modal-footer">
+        <span class="kb-muted" id="kbDocModalMeta" style="font-size:12px;">-</span>
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="kbDocDownloadBtn">下载文件</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="kbDocCloseFootBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 查看聊天记录弹窗 (760px) -->
+  <div class="modal-mask" id="chatModalMask">
+    <div class="kb-chat-modal" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="chatModalTitle">聊天记录 · 客服与供应链的群</span>
+        <button type="button" class="modal-close" id="chatModalCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="kb-chat-modal-body">
+        <div class="kb-chat__bar">
+          <span class="kb-muted" id="chatSummaryText">共 65 条，其中 <b class="kb-chat__hlnum">2</b> 条是这条知识用到的</span>
+          <span class="kb-chat__nav">
+            <button type="button" class="attio-btn attio-btn-default kb-chat-navbtn" id="chatPrevHlBtn">
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 7.5L6 4l3.5 3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>上一条</span>
+            </button>
+            <button type="button" class="attio-btn attio-btn-default kb-chat-navbtn" id="chatNextHlBtn">
+              <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4.5L6 8l3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>下一条</span>
+            </button>
+            <button type="button" class="attio-btn kb-chat-locbtn" id="chatLocateBtn">
+              <svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="4.2"/><circle cx="7" cy="7" r="1.4" fill="currentColor" stroke="none"/><path d="M7 1.2v1.6M7 11.2v1.6M1.2 7h1.6M11.2 7h1.6" stroke-linecap="round"/></svg>
+              <span>定位</span>
+            </button>
+          </span>
+        </div>
+        <div class="kb-chat__box" id="chatMessageBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配置列弹窗 (800px) -->
+  <div class="modal-mask" id="configModalMask">
+    <div class="ivu-modal" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="configModalTitle">列配置</span>
+        <button type="button" class="modal-close" id="configCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body selfCols-content">
+        <div class="selfCols-left">
+          <div class="selfCols-head">
+            <span class="selfCols-title">字段信息</span>
+            <label class="selfCols-checkall">
+              <input type="checkbox" id="configToggleAll" checked />
+              <span id="configToggleAllText">取消全选</span>
+            </label>
+          </div>
+          <div class="selfCols-grid" id="configCheckboxGrid"></div>
+        </div>
+        <div class="selfCols-right">
+          <div class="selfCols-head">
+            <span class="selfCols-title">列排序</span>
+            <span class="selfCols-freeze-meta" id="configFreezeMeta"></span>
+          </div>
+          <ul class="selfCols-sort" id="configSortList"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="attio-btn attio-btn-default" id="configResetBtn">恢复默认</button>
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="configCancelBtn">取消</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="configSaveBtn">确定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工作流编排：新建 / 编辑 ERP Skill 弹窗 -->
+  <div class="modal-mask" id="wfSkillModalMask">
+    <div class="ivu-modal manual-modal" style="width:660px;" role="dialog" aria-modal="true" aria-labelledby="wfSkillModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wfSkillModalTitle">新建 ERP 执行技能（Skill）</span>
+        <button type="button" class="modal-close" id="wfSkillCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <form id="wfSkillForm" class="manual-modal-form">
+        <div class="manual-modal-body" id="wfSkillModalBody"></div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="attio-btn attio-btn-default" id="wfSkillCancelBtn">取消</button>
+            <button type="submit" class="attio-btn attio-btn-primary">保存技能</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 左侧分类树节点「...」下拉菜单 -->
+  <div class="ct-node-menu" id="ctNodeMenu" role="menu"></div>
+
+  <!-- 新建 / 移动 / 删除 知识分类弹窗（复刻 Solvea） -->
+  <div class="modal-mask" id="kbCatModalMask">
+    <div class="ivu-modal kb-cat-modal" role="dialog" aria-modal="true" aria-labelledby="kbCatModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="kbCatModalTitle">新建分类</span>
+        <button type="button" class="modal-close" id="kbCatModalCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="kb-cat-modal-body" id="kbCatModalBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="kbCatModalCancelBtn">取消</button>
+          <button type="button" class="attio-btn kb-cat-confirm-btn" id="kbCatModalConfirmBtn">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加企业微信采集群弹窗 -->
+  <div class="modal-mask" id="wecomAddRoomModalMask">
+    <div class="ivu-modal manual-modal" style="width:480px;" role="dialog" aria-modal="true" aria-labelledby="wecomAddRoomModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wecomAddRoomModalTitle">添加企业微信采集群</span>
+        <button type="button" class="modal-close" id="wecomAddRoomCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wecomAddRoomModalBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wecomAddRoomCancelBtn">取消</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="wecomAddRoomConfirmBtn">确认添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 企微群采集记录弹窗 -->
+  <div class="modal-mask" id="wecomCollectLogModalMask">
+    <div class="ivu-modal manual-modal" style="width:740px;" role="dialog" aria-modal="true" aria-labelledby="wecomCollectLogTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wecomCollectLogTitle">企微群采集记录</span>
+        <button type="button" class="modal-close" id="wecomCollectLogCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wecomCollectLogBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wecomCollectLogOkBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 话题操作记录弹窗 -->
+  <div class="modal-mask" id="topicOpLogModalMask">
+    <div class="ivu-modal manual-modal" style="width:660px;" role="dialog" aria-modal="true" aria-labelledby="topicOpLogTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="topicOpLogTitle">话题操作记录</span>
+        <button type="button" class="modal-close" id="topicOpLogCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="topicOpLogBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="topicOpLogOkBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客服工作台：发起子工单申请弹窗 -->
+  <div class="modal-mask" id="wbApplyModalMask">
+    <div class="ivu-modal manual-modal" style="width:480px;" role="dialog" aria-modal="true" aria-labelledby="wbApplyModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wbApplyModalTitle">发起售后 / 子工单申请</span>
+        <button type="button" class="modal-close" id="wbApplyCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wbApplyModalBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wbApplyCancelBtn">取消</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="wbApplyConfirmBtn">确认提交</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客服工作台：转交工单弹窗 -->
+  <div class="modal-mask" id="wbTransferModalMask">
+    <div class="ivu-modal manual-modal" style="width:420px;" role="dialog" aria-modal="true" aria-labelledby="wbTransferModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wbTransferModalTitle">转交工单</span>
+        <button type="button" class="modal-close" id="wbTransferCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wbTransferModalBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wbTransferCancelBtn">取消</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="wbTransferConfirmBtn">确认转交</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客服工作台：查看历史消息弹窗 -->
+  <div class="modal-mask" id="wbHistoryModalMask">
+    <div class="ivu-modal manual-modal" style="width:780px;" role="dialog" aria-modal="true" aria-labelledby="wbHistoryModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wbHistoryModalTitle">查看历史消息</span>
+        <button type="button" class="modal-close" id="wbHistoryCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wbHistoryModalBody" style="max-height:520px;overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wbHistoryOkBtn">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 客服工作台：模拟客户来信（演示）弹窗 -->
+  <div class="modal-mask" id="wbSimModalMask">
+    <div class="ivu-modal manual-modal" style="width:580px;" role="dialog" aria-modal="true" aria-labelledby="wbSimModalTitle">
+      <div class="modal-header">
+        <span class="modal-title" id="wbSimModalTitle">模拟客户来信（演示）</span>
+        <button type="button" class="modal-close" id="wbSimCloseBtn" aria-label="关闭">×</button>
+      </div>
+      <div class="manual-modal-body" id="wbSimModalBody"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-right">
+          <button type="button" class="attio-btn attio-btn-default" id="wbSimCancelBtn">关闭</button>
+          <button type="button" class="attio-btn attio-btn-primary" id="wbSimConfirmBtn">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量提示 Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./notes_data.js"></script>
+  <script src="./app.js"></script>
+  <script src="./notes.js"></script>
+</body>
+</html>
