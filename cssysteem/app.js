@@ -2414,7 +2414,7 @@
     `;
   }
 
-  function openDetail(id, tabName) {
+  function openDetail(id, tabName, opts) {
     state.activeDetailId = id;
     state.drawerMode = "view";
     state.drawerTab = tabName || "detail";
@@ -2422,6 +2422,9 @@
     state.expandedSnapshotVer = null;
     state.recallTest.result = null;
     state.recallTest.query = "";
+    if (opts && opts.halfScreen) {
+      state.drawerFullpage = false;
+    }
     renderDrawer();
     document.getElementById("detailMask").classList.add("open");
     const drawer = document.getElementById("detailDrawer");
@@ -9501,6 +9504,20 @@
             </div>
             <div class="wb-ai-preview-body">${escapeHtml(wb.aiPreview.draftText)}</div>
             ${wb.aiPreview.zhText ? `<div class="wb-ai-preview-zh">${escapeHtml(wb.aiPreview.zhText)}</div>` : ""}
+            ${
+              wb.aiPreview.referencedKbs && wb.aiPreview.referencedKbs.length
+                ? `<div class="wb-ai-refs">
+                     <span class="wb-ai-refs-label">参考知识：</span>
+                     <div class="wb-ai-refs-list">
+                       ${wb.aiPreview.referencedKbs
+                         .map(
+                           (kb) => `<button type="button" class="wb-ai-ref-chip" data-wb-open-kb="${escapeHtml(String(kb.id))}" title="点击查看知识详情：${escapeHtml(kb.question)}">📚 ${escapeHtml(kb.question)}</button>`
+                         )
+                         .join("")}
+                     </div>
+                   </div>`
+                : ""
+            }
             <div class="wb-ai-preview-foot">
               <div style="display:flex;gap:6px;">
                 <button type="button" class="attio-btn attio-btn-ghost" id="wbAiRetryBtn" style="height:26px;font-size:11.5px;">换一版</button>
@@ -10046,12 +10063,11 @@
           </div>
           <input type="text" id="wbProductSearchInput" class="attio-input" style="height:28px;font-size:12px;" value="${escapeHtml(wb.productSearch)}" placeholder="搜索资料名称 / 辅料 SKU" />
           <div class="wb-subtabs" style="padding:0;">
-            <button type="button" class="wb-subtab ${wb.productSubTab === "info" ? "on" : ""}" data-wb-prod-sub="info">资料信息 ${pDocs.length}</button>
-            <button type="button" class="wb-subtab ${wb.productSubTab === "aftersales" ? "on" : ""}" data-wb-prod-sub="aftersales">售后信息 ${pAfterSales.length}</button>
+            <button type="button" class="wb-subtab ${wb.productSubTab !== "accessories" ? "on" : ""}" data-wb-prod-sub="info">资料信息 ${pDocs.length}</button>
             <button type="button" class="wb-subtab ${wb.productSubTab === "accessories" ? "on" : ""}" data-wb-prod-sub="accessories">辅料信息 ${pAccessories.length}</button>
           </div>
           ${
-            wb.productSubTab === "info"
+            wb.productSubTab !== "accessories"
               ? `
             <div class="wb-prod-pill-row">
               <button type="button" class="wb-prod-pill ${wb.docTypeFilter === "all" ? "on" : ""}" data-wb-doc-filter="all">全部</button>
@@ -10079,22 +10095,6 @@
                     .join("")
                 : `<div style="padding:24px 12px;text-align:center;color:var(--text-muted);font-size:12px;">暂无资料信息</div>`
             }`
-              : wb.productSubTab === "aftersales"
-              ? pAfterSales.length
-                ? pAfterSales
-                    .map(
-                      (a, idx) => `
-                    <div class="wb-kb-hit">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                        <span class="wb-mini-tag ${a.tag === "重要提示" ? "is-wmt" : ""}">${escapeHtml(a.tag || "FAQ")}</span>
-                        <button type="button" class="attio-btn attio-btn-ghost" style="height:22px;padding:0 6px;font-size:11px;color:var(--accent);" data-wb-quote-aftersale="${idx}">引用到回复</button>
-                      </div>
-                      <div class="wb-kb-hit-q">${escapeHtml(a.title)}</div>
-                      <div class="wb-kb-hit-a" style="white-space:pre-wrap;">${escapeHtml(a.content)}</div>
-                    </div>`
-                    )
-                    .join("")
-                : `<div style="padding:24px 12px;text-align:center;color:var(--text-muted);font-size:12px;">暂无售后信息</div>`
               : pAccessories.length
               ? pAccessories
                   .filter((a) => !prodSearchKw || `${a.name} ${a.sku}`.toLowerCase().includes(prodSearchKw))
@@ -10501,7 +10501,18 @@
       draftText = tr.text;
     }
 
-    wb.aiPreview = { mode, customPrompt, actionLabel, reason, draftText, zhText };
+    const referencedKbs = kbHits.slice(0, 3).map((k) => {
+      const matchedRow =
+        state.rows.find((r) => r.id === k.id) ||
+        state.rows.find((r) => r.question === k.question) ||
+        state.rows[0];
+      return {
+        id: matchedRow ? matchedRow.id : k.id || 1,
+        question: k.question || (matchedRow && matchedRow.question) || "参考知识"
+      };
+    });
+
+    wb.aiPreview = { mode, customPrompt, actionLabel, reason, draftText, zhText, referencedKbs };
     renderWbCenterPane(t);
   }
 
@@ -11607,6 +11618,16 @@
         runWbAiAssist(aiActionBtn.dataset.wbAi, t);
         return;
       }
+      const openKbBtn = e.target.closest("[data-wb-open-kb]");
+      if (openKbBtn) {
+        const kbId = Number(openKbBtn.dataset.wbOpenKb);
+        const targetRow = state.rows.find((r) => r.id === kbId) || state.rows[0];
+        if (targetRow) {
+          openDetail(targetRow.id, "detail", { halfScreen: true });
+        }
+        return;
+      }
+
       if (e.target.closest("#wbAiClosePreviewBtn")) {
         wb.aiPreview = null;
         renderWbCenterPane(t);

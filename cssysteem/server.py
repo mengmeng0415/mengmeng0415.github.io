@@ -48,7 +48,7 @@ class NotesRequestHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=ROOT_DIR, **kwargs)
 
     def end_headers(self):
-        if self.path.startswith("/api/"):
+        if self.path.startswith("/api/") or self.path.endswith((".html", ".js", ".css")) or self.path == "/":
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
         super().end_headers()
 

@@ -376,14 +376,6 @@ window.KB_DATA = {
         { id: "kb-list", label: "知识库" },
         { id: "self-learning", label: "自学习" }
       ]
-    },
-    {
-      type: "group",
-      id: "build",
-      label: "搭建",
-      icon: "build",
-      expanded: true,
-      children: [{ id: "workflow", label: "工作流编排" }]
     }
   ],
 

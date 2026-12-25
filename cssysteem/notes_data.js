@@ -193,7 +193,7 @@ window.INITIAL_NOTES = [
     "n": 8,
     "title": "",
     "module": "通用",
-    "html": "仅站外信有的改动：<div>在目前智能客服测试站的基础上做如下改动：</div><div>1、</div><img src=\"./notes_images/note_1797922095173_6d6c3f.png\" style=\"width:320px\" alt=\"批注图片\"><div>用户消息显示用户邮箱、用户消息标签、发送时间、本工单显示本工单，非本工单的消息，显示工单号</div><div><img src=\"./notes_images/note_1797922166390_17997b.png\" style=\"width:320px\" alt=\"批注图片\"></div><div>2、我方回复：</div><div><img src=\"./notes_images/note_1797922192653_9b7898.png\" style=\"width:320px\" alt=\"批注图片\"></div><div>显示我方回复的邮箱 <font color=\"#ef4444\"><b>我方回复标签（人工显示“人工”，AI回复显示具体哪个AI（例如Shulex\\恒健AI））---这一点其它的渠道也一样</b></font></div><div><br></div>",
+    "html": "仅站外信有的改动：<div>在目前智能客服测试站的基础上做如下改动：</div><div>1、</div><img src=\"./notes_images/note_1797922095173_6d6c3f.png\" style=\"width:320px\" alt=\"批注图片\"><div>用户消息显示用户邮箱、用户消息标签、发送时间、本工单显示本工单，非本工单的消息，显示工单号</div><div><img src=\"./notes_images/note_1797922166390_17997b.png\" style=\"width:320px\" alt=\"批注图片\"></div><div>2、我方回复：</div><div><img src=\"./notes_images/note_1797922192653_9b7898.png\" style=\"width:320px\" alt=\"批注图片\"></div><div>显示我方回复的邮箱 <font color=\"#ef4444\"><b>我方回复标签（人工显示“人工”，AI回复显示具体哪个AI（例如Shulex\\恒健AI））---这一点其它的渠道也一样</b></font></div><div><br></div><div><br></div>",
     "sel": "#wbMsgBody > div:nth-of-type(2)",
     "selector": "#wbMsgBody > div:nth-of-type(2)",
     "type": "el",
@@ -213,7 +213,7 @@ window.INITIAL_NOTES = [
     "slMethod": "",
     "author": "产品经理",
     "createdAt": "2026-12-22 14:46:26",
-    "updatedAt": "2026-12-22 14:51:15"
+    "updatedAt": "2026-12-25 17:12:46"
   },
   {
     "id": "note-1797922293308-740d",
@@ -571,7 +571,7 @@ window.INITIAL_NOTES = [
     "n": 22,
     "title": "",
     "module": "通用",
-    "html": "这个tab的交互同目前智能客服测试站的：<div><img src=\"./notes_images/note_1797931147453_f55013.png\" style=\"width: 149px; height: auto;\" alt=\"批注图片\" class=\"\">1、默认显示订单中的SKU，多个时也要显示 然后默认选中第一个查询产品信息；</div><div>可以用订单号/商品ID（例如ASIN）/ERP的SKU/SellerSKU 去定位到SKU，然后带出产品信息</div><div>2、</div><img src=\"./notes_images/note_1797931275138_f61a04.png\" style=\"width: 214px; height: auto;\" alt=\"批注图片\" class=\"\"><div>按照这个顺序，并且显示数量</div><div>3、资料中的信息如图所示。可以点击预览，图片视频可以插入到输入框的光标处，PDF作为附件。<font color=\"#ef4444\"><b>（TK渠道 插入非jpg/pn时 提示TK渠道仅支持<span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">jpg/pn附件</span><span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">）</span></b></font></div><div><img src=\"./notes_images/note_1797931351650_01b126.png\" style=\"width: 166px; height: auto;\" alt=\"批注图片\" class=\"\"><ul><li><span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">资料信息从产品管理-资料信息中获取。</span>以一级文件夹归类，需要显示文件夹名称。</li></ul></div><div><img src=\"./notes_images/note_1797932289457_43d843.png\" style=\"width:320px\" alt=\"批注图片\"></div><div><ul><li>售后信息：</li></ul><div><img src=\"./notes_images/note_1797932368576_b94224.png\" style=\"width:320px\" alt=\"批注图片\"></div><ul><li>辅料信息：</li></ul></div><div><img src=\"./notes_images/note_1797932272105_b8b0b0.png\" alt=\"批注图片\" style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; width: 320px;\"></div><div><br></div>",
+    "html": "这个tab的交互同目前智能客服测试站的：<div><img src=\"./notes_images/note_1797931147453_f55013.png\" style=\"width: 149px; height: auto;\" alt=\"批注图片\" class=\"\">1、默认显示订单中的SKU，多个时也要显示 然后默认选中第一个查询产品信息；</div><div>可以用订单号/商品ID（例如ASIN）/ERP的SKU/SellerSKU 去定位到SKU，然后带出产品信息</div><div>2、</div><div><img src=\"./notes_images/note_1798190839141_dc6765.png\" style=\"width: 177px; height: auto;\" alt=\"批注图片\"></div><div>按照这个顺序，并且显示数量</div><div>3、资料中的信息如图所示。可以点击预览，图片视频可以插入到输入框的光标处，PDF作为附件。<font color=\"#ef4444\"><b>（TK渠道 插入非jpg/pn时 提示TK渠道仅支持<span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">jpg/pn附件</span><span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">）</span></b></font></div><div><img src=\"./notes_images/note_1797931351650_01b126.png\" style=\"width: 166px; height: auto;\" alt=\"批注图片\"><ul><li><span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">资料信息从产品管理-资料信息中获取。</span>以一级文件夹归类，需要显示文件夹名称。（仅需要产品安装说明书、安装视频）</li></ul></div><div><img src=\"./notes_images/note_1798190197201_42d040.png\" style=\"width:320px\" alt=\"批注图片\"></div><div><ul><li><strike>售后信息：（这个不需要）</strike></li></ul><div><br><span style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif;\">辅料信息：</span></div></div><div><img src=\"./notes_images/note_1797932272105_b8b0b0.png\" alt=\"批注图片\" style=\"font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, &quot;Helvetica Neue&quot;, Arial, sans-serif; width: 320px;\"></div><div><br></div>",
     "sel": "#wbRightPane > div:nth-of-type(1) > button:nth-of-type(3)",
     "selector": "#wbRightPane > div:nth-of-type(1) > button:nth-of-type(3)",
     "type": "el",
@@ -591,7 +591,7 @@ window.INITIAL_NOTES = [
     "slMethod": "",
     "author": "产品经理",
     "createdAt": "2026-12-22 17:18:46",
-    "updatedAt": "2026-12-22 19:43:36"
+    "updatedAt": "2026-12-25 17:28:00"
   },
   {
     "id": "note-1797932413466-ce57",
@@ -619,5 +619,32 @@ window.INITIAL_NOTES = [
     "author": "产品经理",
     "createdAt": "2026-12-22 17:40:13",
     "updatedAt": "2026-12-22 17:46:48"
+  },
+  {
+    "id": "note-1798190728440-28c6",
+    "n": 24,
+    "title": "",
+    "module": "通用",
+    "html": "AI 建议回复显示参考知识，点击右侧 1/2 屏弹出详情",
+    "sel": "#wbAiPreviewBox > div:nth-of-type(4) > div > button:nth-of-type(1)",
+    "selector": "#wbAiPreviewBox > div:nth-of-type(4) > div > button:nth-of-type(1)",
+    "type": "el",
+    "label": "📚 5021 系列单人沙发靠背松动、按摩震动异响及不同批次靠背高度是多",
+    "targetText": "📚 5021 系列单人沙发靠背松动、按摩震动异响及不同批次靠背高度是多",
+    "color": "#ff7a45",
+    "rx": -0.024688459151669645,
+    "ry": -0.04166666666666674,
+    "ax": 0.0,
+    "ay": 0.0,
+    "aw": 1.0,
+    "ah": 1.0,
+    "w": 460,
+    "h": 340,
+    "navId": "cs-workbench",
+    "slTab": "",
+    "slMethod": "",
+    "author": "产品经理",
+    "createdAt": "2026-12-25 17:25:28",
+    "updatedAt": "2026-12-25 17:29:50"
   }
 ];

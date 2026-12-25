@@ -234,17 +234,20 @@
   }
 
   function readLocalNotes() {
+    const initNotes = Array.isArray(window.INITIAL_NOTES) ? window.INITIAL_NOTES : null;
     try {
       const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
       if (raw) {
         const arr = JSON.parse(raw);
-        if (Array.isArray(arr) && arr.length > 0) return arr;
+        if (Array.isArray(arr) && arr.length > 0) {
+          if (!initNotes) return arr;
+          const localMax = arr.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), "");
+          const initMax = initNotes.reduce((m, x) => (x.updatedAt > m ? x.updatedAt : m), "");
+          if (localMax > initMax) return arr;
+        }
       }
     } catch (e) {}
-    if (Array.isArray(window.INITIAL_NOTES)) {
-      return window.INITIAL_NOTES;
-    }
-    return [];
+    return initNotes || [];
   }
 
   function writeLocalNotes(list) {
