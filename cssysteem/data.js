@@ -363,8 +363,8 @@ window.KB_DATA = {
   // 左侧 Attio 导航栏（知识中心仅含：知识列表、自学习）
   navGroups: [
     { type: "item", id: "home", label: "首页", icon: "home" },
-    { type: "item", id: "ticket-mgmt", label: "工单管理", icon: "inbox", externalUrl: "https://erp.ehengjian.com/home/crm/ticket" },
     { type: "item", id: "cs-workbench", label: "客服工作台", icon: "workbench" },
+    { type: "item", id: "ticket-mgmt", label: "工单管理", icon: "inbox" },
     { type: "divider" },
     {
       type: "group",
@@ -375,6 +375,17 @@ window.KB_DATA = {
       children: [
         { id: "kb-list", label: "知识库" },
         { id: "self-learning", label: "自学习" }
+      ]
+    },
+    {
+      type: "group",
+      id: "cs-settings",
+      label: "客服配置",
+      icon: "settings",
+      expanded: true,
+      children: [
+        { id: "contact-template", label: "联系模板" },
+        { id: "problem-config", label: "问题配置" }
       ]
     }
   ],
@@ -4438,6 +4449,182 @@ window.KB_DATA = {
         { id: "om-handoff", type: "handoff", title: "提交人工修改ERP订单", subtitle: "人工复核后同步仓库", x: 660, y: 160, config: { reason: "改址需核对是否已生成面单", mode: "先回复客户，再转人工" }, next: [] }
       ]
     }
+  ],
+
+  contactTemplates: [
+    {
+      id: "ct-1",
+      name: "超过保修期",
+      type: "邮件",
+      channels: ["walmart", "tiktok", "shopify", "站外信"],
+      stores: ["office_default", "ZJHJ-wayfair", "WAL-HKHJ-US", "TK-Sweetcrispy Store-US"],
+      subject: "Warranty Policy Update for Order #{{订单号}}",
+      content: "<p>Dear {{买家名称}},</p><p>Thank you for contacting {{店铺名称}} regarding Order #{{订单号}}. Upon checking your purchase date ({{下单日期}}), this item is currently outside our standard warranty period. However, we would still like to offer you a discounted replacement part option.</p><p>Best regards,<br/>Customer Care Team</p>",
+      attachments: [],
+      creator: "Jade（蔡樱）",
+      operator: "Jade（蔡樱）",
+      createdAt: "2026-12-09 03:27:30",
+      updatedAt: "2026-12-09 03:27:30"
+    },
+    {
+      id: "ct-2",
+      name: "答应礼品卡",
+      type: "邮件",
+      channels: ["walmart", "站外信"],
+      stores: ["WAL-HKHJ-US", "service@sweetcrispy.com"],
+      subject: "Compensation Confirmation for Order #{{订单号}}",
+      content: "<p>Hi {{买家名称}},</p><p>We sincerely apologize for the inconvenience with your order #{{订单号}}. As promised, we have arranged a gift card compensation for you. Please let us know if you need any further assistance!</p>",
+      attachments: [],
+      creator: "Jade（蔡樱）",
+      operator: "Jade（蔡樱）",
+      createdAt: "2026-08-27 03:31:12",
+      updatedAt: "2026-12-04 08:22:21"
+    },
+    {
+      id: "ct-3",
+      name: "尊称",
+      type: "邮件",
+      channels: ["walmart", "tiktok", "站外信"],
+      stores: ["office_default", "WAL-ZJHJ-US", "TK-Sweet Furniture S-US"],
+      subject: "Re: Your Inquiry for Order #{{订单号}}",
+      content: "<p>Dear {{买家名称}},</p><p>Thank you for reaching out to us! We are checking the details for Order #{{订单号}} (ASIN/SKU: {{商品ASIN}}) and will get back to you shortly.</p>",
+      attachments: [],
+      creator: "Jade（蔡樱）",
+      operator: "Jade（蔡樱）",
+      createdAt: "2026-11-28 02:07:52",
+      updatedAt: "2026-11-28 02:07:52"
+    },
+    {
+      id: "ct-4",
+      name: "WFS货件索赔-短少核对",
+      type: "WFS货件索赔-金额大于0",
+      channels: ["walmart"],
+      stores: ["WAL-HKHJ-US", "WAL-ZJHJ-US"],
+      subject: "WFS Shipment Claim - Order #{{订单号}}",
+      content: "<p>Hello Walmart Support,</p><p>We are submitting a WFS shipment claim for Order #{{订单号}} (Tracking: {{跟踪单号}}, Carrier: {{承运商}}, Amount: {{订单总额}}). Please review the attached packing list and POD.</p>",
+      attachments: ["WFS_Claim_POD_Sample.pdf"],
+      creator: "CarlyHongY",
+      operator: "CarlyHongY",
+      createdAt: "2026-12-12 10:15:00",
+      updatedAt: "2026-12-18 14:20:11"
+    }
+  ],
+
+  problemCategories: [
+    {
+      id: "pc-f",
+      name: "家具",
+      code: "F",
+      desc: "家居及办公家具大类",
+      sort: 1,
+      status: "启用",
+      createdAt: "2025-06-10 10:00:00",
+      expanded: true,
+      children: [
+        {
+          id: "pc-ocw",
+          name: "储物家具",
+          code: "OCW",
+          desc: "储物柜、书架及收纳家具",
+          sort: 1,
+          status: "启用",
+          createdAt: "2025-06-10 10:05:00",
+          expanded: true,
+          children: [
+            { id: "pc-sjv", name: "书架", code: "SJV", desc: "木质/铁艺书架", sort: 1, status: "启用", createdAt: "2025-06-10 10:10:00", isLeaf: true, boundProblems: ["pt-p-1", "pt-p-3"] },
+            { id: "pc-cwg", name: "储物柜", code: "CWG", desc: "布抽储物柜/边柜", sort: 2, status: "启用", createdAt: "2025-06-10 10:12:00", isLeaf: true, boundProblems: ["pt-p-1", "pt-p-2", "pt-p-3"] }
+          ]
+        },
+        {
+          id: "pc-lkt",
+          name: "客厅家具",
+          code: "LKT",
+          desc: "单人功能沙发、茶几等",
+          sort: 2,
+          status: "启用",
+          createdAt: "2025-06-10 10:15:00",
+          expanded: false,
+          children: [
+            { id: "pc-sf", name: "单人功能沙发", code: "SF", desc: "带按摩/推背功能沙发", sort: 1, status: "启用", createdAt: "2025-06-10 10:18:00", isLeaf: true, boundProblems: ["pt-p-2", "pt-p-5", "pt-p-6"] }
+          ]
+        },
+        { id: "pc-hbg", name: "办公家具", code: "HBG", desc: "办公桌、电脑椅", sort: 3, status: "启用", createdAt: "2025-06-10 10:20:00", isLeaf: true, boundProblems: ["pt-p-1", "pt-p-3"] }
+      ]
+    },
+    {
+      id: "pc-p",
+      name: "宠物用品",
+      code: "P",
+      desc: "智能喂食器、猫爬架等",
+      sort: 2,
+      status: "启用",
+      createdAt: "2025-06-11 09:30:00",
+      expanded: false,
+      children: [
+        { id: "pc-feeder", name: "自动喂食器", code: "PF", desc: "4L/6L 智能定时喂食器", sort: 1, status: "启用", createdAt: "2025-06-11 09:35:00", isLeaf: true, boundProblems: ["pt-p-4", "pt-p-5"] }
+      ]
+    },
+    {
+      id: "pc-a",
+      name: "电器",
+      code: "A",
+      desc: "取暖器、毛巾加热桶、电压力锅",
+      sort: 3,
+      status: "启用",
+      createdAt: "2025-06-12 11:00:00",
+      expanded: false,
+      children: [
+        { id: "pc-heater", name: "取暖设备", code: "AH", desc: "对流取暖器", sort: 1, status: "启用", createdAt: "2025-06-12 11:05:00", isLeaf: true, boundProblems: ["pt-p-5", "pt-l-1"] }
+      ]
+    },
+    { id: "pc-uncat", name: "未分类", code: "UNCAT", desc: "未归类商品", sort: 99, status: "启用", createdAt: "2025-06-01 00:00:00", isLeaf: true, boundProblems: [] }
+  ],
+
+  problemTypes: [
+    {
+      id: "pt-cancel",
+      name: "取消订单",
+      status: "启用",
+      desc: "客户主动申请取消订单",
+      major: "否",
+      sort: 1,
+      remark: "",
+      children: []
+    },
+    {
+      id: "pt-prod",
+      name: "产品",
+      status: "启用",
+      desc: "产品质量、配件及使用体验问题",
+      major: "否",
+      sort: 2,
+      remark: "",
+      expanded: true,
+      children: [
+        { id: "pt-p-1", name: "破损", status: "启用", desc: "板材/外壳/滑轨等运输或出厂破损", major: "否", sort: 1, remark: "需附破损照片" },
+        { id: "pt-p-2", name: "结构", status: "启用", desc: "靠背晃动、螺丝孔位偏差等结构问题", major: "否", sort: 2, remark: "" },
+        { id: "pt-p-3", name: "少错件", status: "启用", desc: "少配件、少木板或错发零件", major: "否", sort: 3, remark: "核对说明书编号" },
+        { id: "pt-p-4", name: "功能", status: "启用", desc: "设备无法正常运转、出粮异常等", major: "是", sort: 4, remark: "需客户提供故障视频" },
+        { id: "pt-p-5", name: "安装", status: "启用", desc: "安装指导、孔位对齐或APP配网问题", major: "否", sort: 5, remark: "" },
+        { id: "pt-p-6", name: "外观", status: "启用", desc: "色差、划痕或尺寸偏差", major: "否", sort: 6, remark: "" }
+      ]
+    },
+    {
+      id: "pt-logi",
+      name: "物流",
+      status: "启用",
+      desc: "尾程派送、丢件及轨迹停滞",
+      major: "否",
+      sort: 3,
+      remark: "",
+      expanded: false,
+      children: [
+        { id: "pt-l-1", name: "物流停滞", status: "启用", desc: "超 5-7 天未更新扫描轨迹", major: "否", sort: 1, remark: "" },
+        { id: "pt-l-2", name: "丢件/未收到", status: "启用", desc: "显示妥投但未收到或途中丢失", major: "是", sort: 2, remark: "" }
+      ]
+    },
+    { id: "pt-cs", name: "客服", status: "启用", desc: "客服沟通、赔付及服务体验", major: "否", sort: 4, remark: "", children: [] },
+    { id: "pt-buyer", name: "客户自身原因", status: "启用", desc: "买错型号、个人喜好退货", major: "否", sort: 5, remark: "", children: [] }
   ]
 };
 })();

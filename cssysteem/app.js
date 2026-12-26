@@ -301,6 +301,8 @@
         return `<svg ${s}><path d="M3 9a5 5 0 0 1 10 0"/><rect x="2.2" y="8.5" width="2.3" height="3.8" rx="1"/><rect x="11.5" y="8.5" width="2.3" height="3.8" rx="1"/><path d="M12.6 12.3a2.2 2.2 0 0 1-2.2 1.7H8"/></svg>`;
       case "cube":
         return `<svg ${s}><path d="M8 2.2l5 2.8v6L8 13.8 3 11V5l5-2.8Z"/><path d="M3 5l5 2.8L13 5M8 7.8v6"/></svg>`;
+      case "settings":
+        return `<svg ${s}><circle cx="8" cy="8" r="2.2"/><path d="M8 2.3v1.3M8 12.4v1.3M3.9 3.9l.9.9M11.2 11.2l.9.9M2.3 8h1.3M12.4 8h1.3M3.9 12.1l.9-.9M11.2 4.8l.9-.9"/></svg>`;
       default:
         return `<svg ${s}><circle cx="8" cy="8.5" r="4.8"/><path d="M5.2 4.3L4 2.8M10.8 4.3L12 2.8M6.5 8h.01M9.5 8h.01M6.4 10.3c.5.5 1 .7 1.6.7s1.1-.2 1.6-.7"/></svg>`;
     }
@@ -383,18 +385,29 @@
     document.getElementById("viewSelfLearning").classList.toggle("active", navId === "self-learning");
     document.getElementById("viewWorkbench").classList.toggle("active", navId === "cs-workbench");
     document.getElementById("viewWorkflow").classList.toggle("active", navId === "workflow");
+    const tmEl = document.getElementById("viewTicketMgmt");
+    const ctEl = document.getElementById("viewContactTemplate");
+    const pcEl = document.getElementById("viewProblemConfig");
+    if (tmEl) tmEl.classList.toggle("active", navId === "ticket-mgmt");
+    if (ctEl) ctEl.classList.toggle("active", navId === "contact-template");
+    if (pcEl) pcEl.classList.toggle("active", navId === "problem-config");
 
     const isPlaceholder =
       navId !== "kb-list" &&
       navId !== "self-learning" &&
       navId !== "cs-workbench" &&
-      navId !== "workflow";
+      navId !== "workflow" &&
+      navId !== "ticket-mgmt" &&
+      navId !== "contact-template" &&
+      navId !== "problem-config";
     document.getElementById("viewPlaceholder").classList.toggle("active", isPlaceholder);
 
     if (navId === "cs-workbench") {
       renderWorkbench();
     } else if (navId === "workflow") {
       renderWorkflowView();
+    } else if (window.renderErpMigratedView && (navId === "ticket-mgmt" || navId === "contact-template" || navId === "problem-config")) {
+      window.renderErpMigratedView(navId);
     }
 
     if (isPlaceholder) {
@@ -13309,6 +13322,15 @@
   renderSelfLearningSettings();
   renderWorkbench();
   renderWorkflowView();
+  window.__csApp = {
+    state,
+    data,
+    switchMainView,
+    renderWorkbench,
+    showToast,
+    escapeHtml,
+    formatNow
+  };
   bindEvents();
   bindWorkbenchEvents();
   bindWorkflowEvents();
